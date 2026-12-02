@@ -84,9 +84,18 @@ west build -b xiao_nrf54lm20a/nrf54lm20a/cpuapp writable_ndef_msg_1 -- -DDTC_OVE
 west flash
 ```
 
-## 配套工具
+## 关联仓库
 
-- **[NFC ePaper Image Converter](https://github.com/lsw031105guge-bit/xiao-epaper-web)** — 纯网页工具:上传图片 → 自动转成 XEPR 数据 → 用手机 NFC Tools 写入本设备。固件与网页解耦,网页只产出数据。
+本仓库是**固件仓库**（生产固件源码 + 预编译 hex + 烧录脚本 + 3D 外壳）。配套的网页工具在独立仓库：
+
+| 仓库 | 说明 | 地址 |
+|---|---|---|
+| **xiao-epaper-web**（网页工具） | 图片 → XEPR 转换 + **安卓 Chrome/Edge Web NFC 直接写入本设备**；备选 NFC Tools 文本写入（iOS 也用这条） | 仓库：<https://github.com/lsw031105guge-bit/xiao-epaper-web> · 在线：<https://lsw031105guge-bit.github.io/xiao-epaper-web/> |
+| **本仓库**（固件） | XIAO nRF54LM20A NFC ePaper 生产固件、预编译固件、烧录脚本、3D 模型 | <https://github.com/lsw031105guge-bit/NFC-epaoer-display-produce-code> |
+
+> 网页工具与固件通过 **XEPR 协议**（`application/x-xiao-epaper` MIME 记录 / `XEPR1`/`XEPR2A`/`XEPR2B` 文本记录）解耦：网页只负责产出数据，固件 `xepr_from_ndef()` 负责解析刷新。两侧可独立更新。
+>
+> **安卓手机网页直接写入**：用 Chrome 或 Edge 打开[在线网页](https://lsw031105guge-bit.github.io/xiao-epaper-web/)，转换图片后点「写入到 XIAO」，手机贴到线圈即可。需开三项权限：① Android 系统设置 → 应用 → Chrome/Edge → 权限 → 附近的设备 → 允许（Android 12+）；② 系统 NFC 开关；③ 首次写入弹框点允许（阻止过则地址栏 🔒 → 站点设置 → NFC → 允许）。详见网页仓库 README。
 
 ## 源码结构
 
@@ -105,3 +114,27 @@ firmware/             预编译固件 + openocd.cfg + 烧录脚本
 ## 许可证
 
 基于 Nordic Semiconductor 的 `writable_ndef_msg` sample 修改,源码遵循 `SPDX-License-Identifier: LicenseRef-Nordic-5-Clause`。新增驱动与协议代码沿用相同许可证。
+
+## 修改记录
+
+> 本仓库（固件）变更见下表；配套网页工具 [xiao-epaper-web](https://github.com/lsw031105guge-bit/xiao-epaper-web) 的修改记录见其仓库。
+
+### 固件（本仓库）
+
+| 日期 | Commit | 内容 |
+|---|---|---|
+| 2026-10-30 | `5bd094e` | 3D: 移除 ABCDE 旧版本,仅保留 RevF + 驱动板模型 |
+| 2026-10-30 | `360ef4b` | 3D: 新增外壳 3D 模型(STEP/STL/3mf/Fusion360,RevA~RevF) |
+| 2026-10-29 | `2fd3bda` | docs: 新增手把手烧录教程 FLASH_GUIDE.md + 页面入口链接 |
+| 2026-10-29 | `5cb229f` | site: 中英双语切换 + 四色固件标注待完善 + 增强烧录指引 |
+| 2026-10-29 | `1f600e1` | 上传 NFC ePaper 生产固件 v0.10: 黑白与四色, 附预编译固件与烧录脚本, GitHub Pages 介绍页 |
+| 2026-10-16 | `54f0d40` | Initial commit for writable_ndef_msg |
+
+### 配套网页工具（xiao-epaper-web）
+
+| 日期 | Commit | 内容 |
+|---|---|---|
+| 2026-12-02 | `30ca032` | Web NFC 权限预检 + 被拒排障指引（附近的设备/站点 NFC/系统 NFC）；新增 README（安卓写入步骤、三项必开权限、常见报错、备选文本写入） |
+| 2026-10-23 | `3ec7bc4` | 4C 模式支持分段文本写入(XEPR2A/XEPR2B) |
+| 2026-10-23 | `76fb59e` | 新增 2.13" 四色(4C)面板模式 |
+| 2026-10-22 | `f9696fb` | 发布 ePaper NFC image converter 网页工具 |
