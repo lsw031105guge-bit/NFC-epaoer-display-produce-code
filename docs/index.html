@@ -1275,7 +1275,7 @@ function setPanel(p){
 function updatePanelUI(){
   const c4 = S.panel === 'c4';
   $('panelBw').classList.toggle('on', !c4);
-  $('panelC4').classList.toggle('on', c4);
+  const c4Btn = $('panelC4'); if (c4Btn) c4Btn.classList.toggle('on', c4);
   $('mastSpec').textContent = c4 ? '128 × 250 · 2-BIT · 4C' : '256 × 122 · 1-BIT · BW';
   $('devCap').textContent = c4 ? '250 × 122 · 黑 / 白 / 红 / 黄 · 2 bit' : '250 × 122 · 黑 / 白 · 1 bit';
   $('modeLabel').textContent = c4 ? '四色量化模式' : '二值化模式';
@@ -1286,11 +1286,11 @@ function updatePanelUI(){
   $('outHint').textContent = c4 ? 'XEPR2 二进制帧 · XEPR2A/B 分段文本' : 'XEPR1｜宽｜高｜HEX';
   $('hexEmpty').innerHTML = c4
     ? '转换后在此生成 NFC 数据<br>XEPR2 二进制帧（2bpp · 8000 B 图像）+ A/B 两段文本写入'
-    : '转换后在此生成 NFC 数据<br>格式 XEPR1|256|122|&lt;HEX&gt; · 附带 .bin 二进制下载';
+    : '载入图片后，点「写入到 XIAO」即可';
   $('protoBox').innerHTML = c4 ? PROTO_C4 : PROTO_BW;
   $('step2').innerHTML = c4
     ? '<b>2</b> 或：NFC Tools → 写入 → 添加记录 → 文本，先贴 A 段、再贴 B 段（各写一次）'
-    : '<b>2</b> 或：复制数据 → NFC Tools → 写入 → 添加记录 → 文本';
+    : '<b>2</b> 其他设备：展开「输出数据」→ 复制 → NFC Tools 写入文本记录';
   $('footNote').textContent = c4
     ? '四色：2bpp 面板 RAM 镜像（128×250 · 每 gate 32 B）· 黑 00 / 白 01 / 黄 10 / 红 11 · 全刷约 20–25 s · 文本写入分 A/B 两段'
     : '位序 MSB-first · 1=白 0=黑 · framebuffer 每行 32 B 对齐（与 Seeed 256×122 驱动一致）';
