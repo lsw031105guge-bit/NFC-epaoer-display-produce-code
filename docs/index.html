@@ -277,11 +277,42 @@
   footer .steps{ display:flex; gap:24px; flex-wrap:wrap; }
   footer .step b{ color:var(--ink); font-weight:normal; }
 
+  /* ============ 高级折叠 ============ */
+  details.advanced{
+    margin-top:18px; border-top:1px dashed var(--ink-faint); padding-top:14px;
+  }
+  details.advanced > summary{
+    cursor:pointer; list-style:none; user-select:none;
+    font-family:var(--mono); font-size:12px; letter-spacing:.1em;
+    color:var(--ink-soft); text-transform:uppercase; padding:6px 0;
+  }
+  details.advanced > summary::before{ content:"▸  "; }
+  details.advanced[open] > summary::before{ content:"▾  "; }
+  details.advanced > summary::-webkit-details-marker{ display:none; }
+
+  /* 主写入按钮：移动端全宽大号 */
+  .btn-write{
+    display:block; width:100%;
+    padding:16px 20px; font-size:17px; letter-spacing:.12em;
+    margin-bottom:4px;
+  }
+
   @media (max-width:880px){
     main{ grid-template-columns:1fr; }
     .stats{ grid-template-columns:repeat(2,1fr); }
     .orig-box{ margin-top:0; }
-    .wrap{ padding:24px 16px 48px; }
+    .wrap{ padding:18px 14px 40px; }
+    h1{ font-size:clamp(22px,6vw,30px); margin:18px 0 4px; }
+    .mast-top{ font-size:10px; }
+    .panel{ padding:14px; }
+    .dropzone{ padding:26px 12px; }
+    .dropzone .dz-main{ font-size:15px; }
+    .bezel{ padding:12px 12px 8px; }
+    .actions{ flex-direction:column; }
+    .actions .btn{ width:100%; }
+    footer .steps{ flex-direction:column; gap:6px; }
+    .hexbox{ font-size:11px; max-height:90px; overflow:auto; word-break:break-all; }
+    .proto{ font-size:11px; }
   }
 </style>
 </head>
@@ -350,34 +381,37 @@
         <div class="device-caption" id="devCap">250 × 122 · 黑 / 白 · 1 bit</div>
 
         <div class="controls">
-          <div class="ctl-row">
-            <div class="ctl-label"><span>屏幕型号</span></div>
-            <div class="seg">
-              <button id="panelBw" class="on">2.13" 黑白</button>
-              <!-- <button id="panelC4">2.13" 四色</button> -->
+          <details class="advanced">
+            <summary>高级选项 · 屏幕型号 / 抖动阈值 / 反色 / 旋转</summary>
+            <div class="ctl-row">
+              <div class="ctl-label"><span>屏幕型号</span></div>
+              <div class="seg">
+                <button id="panelBw" class="on">2.13" 黑白</button>
+                <!-- <button id="panelC4">2.13" 四色</button> -->
+              </div>
             </div>
-          </div>
-          <div class="ctl-row">
-            <div class="ctl-label"><span id="modeLabel">二值化模式</span></div>
-            <div class="seg">
-              <button id="modeDither" class="on">抖动 Floyd–Steinberg</button>
-              <button id="modeThresh">阈值</button>
+            <div class="ctl-row">
+              <div class="ctl-label"><span id="modeLabel">二值化模式</span></div>
+              <div class="seg">
+                <button id="modeDither" class="on">抖动 Floyd–Steinberg</button>
+                <button id="modeThresh">阈值</button>
+              </div>
             </div>
-          </div>
-          <div class="ctl-row off" id="threshRow">
-            <div class="ctl-label">
-              <span>阈值</span>
-              <span class="mono-val" id="threshVal">128</span>
+            <div class="ctl-row off" id="threshRow">
+              <div class="ctl-label">
+                <span>阈值</span>
+                <span class="mono-val" id="threshVal">128</span>
+              </div>
+              <input type="range" id="thresh" min="1" max="255" value="128">
             </div>
-            <input type="range" id="thresh" min="1" max="255" value="128">
-          </div>
-          <div class="ctl-row">
-            <div class="ctl-label"><span>调整</span></div>
-            <div class="chip-row">
-              <button class="chip" id="invBtn" aria-pressed="false">反色</button>
-              <button class="chip" id="rotBtn">旋转 <span id="rotDeg">0°</span></button>
+            <div class="ctl-row">
+              <div class="ctl-label"><span>调整</span></div>
+              <div class="chip-row">
+                <button class="chip" id="invBtn" aria-pressed="false">反色</button>
+                <button class="chip" id="rotBtn">旋转 <span id="rotDeg">0°</span></button>
+              </div>
             </div>
-          </div>
+          </details>
         </div>
       </div>
     </section>
@@ -386,49 +420,53 @@
   <!-- 输出 -->
   <section class="panel output">
     <div class="panel-title">
-      <span>④ 输出 · NFC 数据</span>
+      <span>④ 输出</span>
       <span class="hint" id="outHint">XEPR1｜宽｜高｜HEX</span>
     </div>
 
     <div id="outEmpty">
-      <div class="hex-empty" id="hexEmpty">转换后在此生成 NFC 数据<br>格式 XEPR1|256|122|&lt;HEX&gt; · 附带 .bin 二进制下载</div>
+      <div class="hex-empty" id="hexEmpty">载入图片后，点「写入到 XIAO」即可</div>
       <div class="proto" id="protoBox"></div>
     </div>
 
     <div id="outBody" style="display:none">
-      <div class="stats">
-        <div class="stat"><div class="k">图像数据</div><div class="v" id="statImg">3,904 B</div></div>
-        <div class="stat"><div class="k">Hex 文本</div><div class="v" id="statHex">—</div></div>
-        <div class="stat"><div class="k">.bin 文件</div><div class="v" id="statBin">3,920 B</div></div>
-        <div class="stat"><div class="k">CRC32</div><div class="v" id="statCrc">—</div></div>
-      </div>
-      <div id="hexSection">
-        <div class="hex-label"><span>NFC Payload（Text Record）</span><span id="hexCount"></span></div>
-        <div class="hexbox dim" id="hexbox"></div>
-      </div>
-      <div id="hexSection4c" style="display:none">
-        <div class="hex-label"><span>段 A（前半 4000 B 图像 + 整帧 CRC32）</span><span id="hexCountA"></span></div>
-        <div class="hexbox dim" id="hexboxA"></div>
-        <div class="hex-label"><span>段 B（后半 4000 B 图像）</span><span id="hexCountB"></span></div>
-        <div class="hexbox dim" id="hexboxB"></div>
-        <div class="hint" style="margin-top:6px">NFC 写入 app 分两次写文本记录：先 A 后 B，B 写入完成后屏幕开始全刷（顺序颠倒亦可）</div>
-      </div>
-      <div class="actions">
-        <button class="btn btn-primary" id="nfcBtn" style="display:none">写入到 XIAO（Web NFC）</button>
-        <button class="btn btn-primary" id="copyBtn">复制 NFC 数据</button>
-        <button class="btn btn-primary" id="copyBtnA" style="display:none">复制 A 段文本</button>
-        <button class="btn btn-primary" id="copyBtnB" style="display:none">复制 B 段文本</button>
-        <button class="btn btn-ghost" id="dlBtn">下载 xiao_epaper.bin</button>
-      </div>
+      <button class="btn btn-primary btn-write" id="nfcBtn" style="display:none">写入到 XIAO（Web NFC）</button>
       <div class="nfc-status" id="nfcStatus"></div>
+
+      <details class="advanced">
+        <summary>输出数据 · 统计 / Hex / 复制 / 下载</summary>
+        <div class="stats">
+          <div class="stat"><div class="k">图像数据</div><div class="v" id="statImg">3,904 B</div></div>
+          <div class="stat"><div class="k">Hex 文本</div><div class="v" id="statHex">—</div></div>
+          <div class="stat"><div class="k">.bin 文件</div><div class="v" id="statBin">3,920 B</div></div>
+          <div class="stat"><div class="k">CRC32</div><div class="v" id="statCrc">—</div></div>
+        </div>
+        <div id="hexSection">
+          <div class="hex-label"><span>NFC Payload（Text Record）</span><span id="hexCount"></span></div>
+          <div class="hexbox dim" id="hexbox"></div>
+        </div>
+        <div id="hexSection4c" style="display:none">
+          <div class="hex-label"><span>段 A（前半 4000 B 图像 + 整帧 CRC32）</span><span id="hexCountA"></span></div>
+          <div class="hexbox dim" id="hexboxA"></div>
+          <div class="hex-label"><span>段 B（后半 4000 B 图像）</span><span id="hexCountB"></span></div>
+          <div class="hexbox dim" id="hexboxB"></div>
+          <div class="hint" style="margin-top:6px">NFC 写入 app 分两次写文本记录：先 A 后 B，B 写入完成后屏幕开始全刷（顺序颠倒亦可）</div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="copyBtn">复制 NFC 数据</button>
+          <button class="btn btn-primary" id="copyBtnA" style="display:none">复制 A 段文本</button>
+          <button class="btn btn-primary" id="copyBtnB" style="display:none">复制 B 段文本</button>
+          <button class="btn btn-ghost" id="dlBtn">下载 xiao_epaper.bin</button>
+        </div>
+      </details>
     </div>
   </section>
 
   <footer>
     <div class="steps">
-      <span class="step"><b>1</b> Chrome/安卓：点「写入到 XIAO」后贴近即可</span>
-      <span class="step" id="step2"><b>2</b> 或：复制数据 → NFC Tools → 写入 → 添加记录 → 文本</span>
-      <span class="step"><b>3</b> 贴近 XIAO 写入，屏幕即显示</span>
+      <span class="step"><b>1</b> 安卓 Chrome：点「写入到 XIAO」后贴近即可</span>
+      <span class="step" id="step2"><b>2</b> 其他设备：展开「输出数据」→ 复制 → NFC Tools 写入文本记录</span>
+      <span class="step"><b>3</b> 贴近 XIAO，屏幕即显示</span>
     </div>
     <div style="margin-top:8px" id="footNote">位序 MSB-first · 1=白 0=黑 · framebuffer 每行 32 B 对齐（与 Seeed 256×122 驱动一致）</div>
   </footer>
