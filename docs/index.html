@@ -354,7 +354,7 @@
             <div class="ctl-label"><span>屏幕型号</span></div>
             <div class="seg">
               <button id="panelBw" class="on">2.13" 黑白</button>
-              <button id="panelC4">2.13" 四色</button>
+              <!-- <button id="panelC4">2.13" 四色</button> -->
             </div>
           </div>
           <div class="ctl-row">
@@ -1224,7 +1224,7 @@ $('testLink').addEventListener('click', e => {
 
 /* 屏幕型号切换（黑白 / 四色），选择记入 localStorage */
 $('panelBw').addEventListener('click', () => setPanel('bw'));
-$('panelC4').addEventListener('click', () => setPanel('c4'));
+// $('panelC4').addEventListener('click', () => setPanel('c4'));
 
 function setPanel(p){
   if (S.panel === p) return;
@@ -1489,7 +1489,7 @@ window.addEventListener('resize', () => {
 });
 
 /* 启动 */
-try { if (localStorage.getItem('xepr-panel') === 'c4') S.panel = 'c4'; } catch {}
+// try { if (localStorage.getItem('xepr-panel') === 'c4') S.panel = 'c4'; } catch {}
 updatePanelUI();
 drawDitherStrip();
 drawPlaceholder();
